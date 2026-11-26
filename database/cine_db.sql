@@ -39,3 +39,11 @@ CREATE TABLE reservaciones (
   fecha DATE,
   FOREIGN KEY (ticketId) REFERENCES tickets(id)
 );
+
+CREATE TABLE usuarios (
+  id VARCHAR(36) PRIMARY KEY,
+  nombre VARCHAR(100),
+  email VARCHAR(100) UNIQUE,
+  password VARCHAR(255),
+  rol VARCHAR(20) DEFAULT 'cliente'
+);
