@@ -5,7 +5,18 @@
     <link rel="stylesheet" href="/stylesheets/style.css" />
   </head>
   <body>
-    <h1><%= title %></h1>
+    <nav>
+      <a href="/">Inicio</a> |
+      <a href="/vistas/peliculas">Películas</a> |
+      <a href="/vistas/salas">Salas</a> |
+      <a href="/vistas/funciones">Funciones</a> |
+      <a href="/vistas/tickets">Tickets</a> |
+      <a href="/vistas/reservaciones">Reservaciones</a> |
+      <a href="/vistas/usuarios">Usuarios</a> |
+      <a href="/vistas/login">Login</a> |
+      <a href="/vistas/register">Registro</a>
+    </nav>
+    <h1>Gestión de <%= title %></h1>
     <table border="1">
       <thead>
         <tr>
@@ -17,18 +28,22 @@
         </tr>
       </thead>
       <tbody>
-        <% usuarios.forEach(u => { %>
-          <tr>
-            <td><%= u.id %></td>
-            <td><%= u.nombre %></td>
-            <td><%= u.email %></td>
-            <td><%= u.rol %></td>
-            <td>
-              <button onclick="editar('<%= u.id %>')">Editar</button>
-              <button onclick="eliminar('<%= u.id %>')">Eliminar</button>
-            </td>
-          </tr>
-        <% }) %>
+        <% if (usuarios.length === 0) { %>
+          <tr><td colspan="5">No hay usuarios registrados.</td></tr>
+        <% } else { %>
+          <% usuarios.forEach(u => { %>
+            <tr>
+              <td><%= u.id %></td>
+              <td><%= u.nombre %></td>
+              <td><%= u.email %></td>
+              <td><%= u.rol %></td>
+              <td>
+                <button onclick="editar('<%= u.id %>')">Editar</button>
+                <button onclick="eliminar('<%= u.id %>')">Eliminar</button>
+              </td>
+            </tr>
+          <% }) %>
+        <% } %>
       </tbody>
     </table>
     <h2>Registrar nuevo usuario</h2>
@@ -43,10 +58,11 @@
       </select>
       <button type="submit">Registrar</button>
     </form>
-    <a href="/">Volver</a>
+    <br/>
+    <a href="/">Volver al Inicio</a>
     <script>
       async function eliminar(id) {
-        if (!confirm("¿Eliminar usuario?")) return;
+        if (!confirm("¿Desea eliminar este usuario?")) return;
         const res = await fetch("/usuarios/delete/" + id, { method: "DELETE" });
         const data = await res.json();
         alert(data.message);

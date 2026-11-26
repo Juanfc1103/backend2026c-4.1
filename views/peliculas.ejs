@@ -5,58 +5,80 @@
     <link rel="stylesheet" href="/stylesheets/style.css" />
   </head>
   <body>
-    <h1><%= title %></h1>
+    <nav>
+      <a href="/">Inicio</a> |
+      <a href="/vistas/peliculas">Películas</a> |
+      <a href="/vistas/salas">Salas</a> |
+      <a href="/vistas/funciones">Funciones</a> |
+      <a href="/vistas/tickets">Tickets</a> |
+      <a href="/vistas/reservaciones">Reservaciones</a> |
+      <a href="/vistas/usuarios">Usuarios</a> |
+      <a href="/vistas/login">Login</a> |
+      <a href="/vistas/register">Registro</a>
+    </nav>
+    <h1>Gestión de <%= title %></h1>
     <table border="1">
       <thead>
         <tr>
           <th>ID</th>
           <th>Título</th>
           <th>Género</th>
-          <th>Duración</th>
+          <th>Duración (min)</th>
           <th>Acciones</th>
         </tr>
       </thead>
       <tbody>
-        <% peliculas.forEach(p => { %>
-          <tr>
-            <td><%= p.id %></td>
-            <td><%= p.titulo %></td>
-            <td><%= p.genero %></td>
-            <td><%= p.duracion %></td>
-            <td>
-              <button onclick="editar('<%= p.id %>')">Editar</button>
-              <button onclick="eliminar('<%= p.id %>')">Eliminar</button>
-            </td>
-          </tr>
-        <% }) %>
+        <% if (peliculas.length === 0) { %>
+          <tr><td colspan="5">No hay películas registradas.</td></tr>
+        <% } else { %>
+          <% peliculas.forEach(p => { %>
+            <tr>
+              <td><%= p.id %></td>
+              <td><%= p.titulo %></td>
+              <td><%= p.genero %></td>
+              <td><%= p.duracion %></td>
+              <td>
+                <button onclick="editar('<%= p.id %>')">Editar</button>
+                <button onclick="eliminar('<%= p.id %>')">Eliminar</button>
+              </td>
+            </tr>
+          <% }) %>
+        <% } %>
       </tbody>
     </table>
     <h2>Registrar nueva película</h2>
     <form action="/peliculas/create" method="POST">
       <input type="text" name="titulo" placeholder="Título" required />
       <input type="text" name="genero" placeholder="Género" required />
-      <input type="number" name="duracion" placeholder="Duración" required />
+      <input type="number" name="duracion" placeholder="Duración en minutos" required />
       <button type="submit">Registrar</button>
     </form>
-    <a href="/">Volver</a>
+    <br/>
+    <a href="/">Volver al Inicio</a>
     <script>
       async function eliminar(id) {
-        if (!confirm("Eliminar película?")) return;
-        await fetch("/peliculas/delete/" + id, { method: "DELETE" });
+        if (!confirm("¿Desea eliminar esta película?")) return;
+        const res = await fetch("/peliculas/delete/" + id, { method: "DELETE" });
+        const data = await res.json();
+        alert(data.message);
         location.reload();
       }
       async function editar(id) {
-        const titulo = prompt("Nuevo título");
-        const genero = prompt("Nuevo género");
-        const duracion = prompt("Nueva duración");
-        await fetch("/peliculas/update/" + id, {
+        const titulo = prompt("Nuevo título:");
+        if (!titulo) return;
+        const genero = prompt("Nuevo género:");
+        if (!genero) return;
+        const duracion = prompt("Nueva duración (minutos):");
+        if (!duracion) return;
+        const res = await fetch("/peliculas/update/" + id, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ titulo, genero, duracion })
         });
+        const data = await res.json();
+        alert(data.message);
         location.reload();
       }
     </script>
   </body>
 </html>
-

@@ -5,16 +5,94 @@
     <link rel="stylesheet" href="/stylesheets/style.css" />
   </head>
   <body>
+    <nav>
+      <a href="/">Inicio</a> |
+      <a href="/vistas/peliculas">Películas</a> |
+      <a href="/vistas/salas">Salas</a> |
+      <a href="/vistas/funciones">Funciones</a> |
+      <a href="/vistas/tickets">Tickets</a> |
+      <a href="/vistas/reservaciones">Reservaciones</a> |
+      <a href="/vistas/usuarios">Usuarios</a> |
+      <a href="/vistas/login">Login</a> |
+      <a href="/vistas/register">Registro</a>
+    </nav>
     <h1>Gestión de <%= title %></h1>
-    <% if (funciones.length === 0) { %>
-      <p>No hay funciones registradas.</p>
-    <% } else { %>
-      <ul>
-        <% funciones.forEach(f => { %>
-          <li>Función ID: <%= f.id %> - Película: <%= f.peliculaId %> - Sala: <%= f.salaId %> - Horario: <%= f.horario %></li>
-        <% }) %>
-      </ul>
-    <% } %>
+    <table border="1">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Película</th>
+          <th>Sala</th>
+          <th>Horario</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (funciones.length === 0) { %>
+          <tr><td colspan="5">No hay funciones registradas.</td></tr>
+        <% } else { %>
+          <% funciones.forEach(f => { %>
+            <tr>
+              <td><%= f.id %></td>
+              <td><%= f.pelicula || f.peliculaId %></td>
+              <td><%= f.sala || f.salaId %></td>
+              <td><%= new Date(f.horario).toLocaleString() %></td>
+              <td>
+                <button onclick="editar('<%= f.id %>')">Editar</button>
+                <button onclick="eliminar('<%= f.id %>')">Eliminar</button>
+              </td>
+            </tr>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+
+    <h2>Registrar nueva función</h2>
+    <form action="/funciones/create" method="POST">
+      <label>Película:
+        <select name="peliculaId" required>
+          <option value="">Seleccione una película</option>
+          <% peliculas.forEach(p => { %>
+            <option value="<%= p.id %>"><%= p.titulo %></option>
+          <% }) %>
+        </select>
+      </label><br/><br/>
+      <label>Sala:
+        <select name="salaId" required>
+          <option value="">Seleccione una sala</option>
+          <% salas.forEach(s => { %>
+            <option value="<%= s.id %>"><%= s.nombre %></option>
+          <% }) %>
+        </select>
+      </label><br/><br/>
+      <label>Horario:
+        <input type="datetime-local" name="horario" required />
+      </label><br/><br/>
+      <button type="submit">Registrar Función</button>
+    </form>
+    <br/>
     <a href="/">Volver al Inicio</a>
+
+    <script>
+      async function eliminar(id) {
+        if (!confirm("¿Desea eliminar esta función?")) return;
+        const res = await fetch("/funciones/delete/" + id, { method: "DELETE" });
+        const data = await res.json();
+        alert(data.message);
+        location.reload();
+      }
+      async function editar(id) {
+        const horario = prompt("Nuevo horario (YYYY-MM-DD HH:MM:SS):");
+        if (!horario) return;
+        const res = await fetch("/funciones/update/" + id, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ horario })
+        });
+        const data = await res.json();
+        alert(data.message);
+        location.reload();
+      }
+    </script>
   </body>
 </html>

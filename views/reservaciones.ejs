@@ -5,16 +5,93 @@
     <link rel="stylesheet" href="/stylesheets/style.css" />
   </head>
   <body>
+    <nav>
+      <a href="/">Inicio</a> |
+      <a href="/vistas/peliculas">Películas</a> |
+      <a href="/vistas/salas">Salas</a> |
+      <a href="/vistas/funciones">Funciones</a> |
+      <a href="/vistas/tickets">Tickets</a> |
+      <a href="/vistas/reservaciones">Reservaciones</a> |
+      <a href="/vistas/usuarios">Usuarios</a> |
+      <a href="/vistas/login">Login</a> |
+      <a href="/vistas/register">Registro</a>
+    </nav>
     <h1>Gestión de <%= title %></h1>
-    <% if (reservaciones.length === 0) { %>
-      <p>No hay reservaciones registradas.</p>
-    <% } else { %>
-      <ul>
-        <% reservaciones.forEach(r => { %>
-          <li>Cliente: <%= r.cliente %> - Fecha: <%= r.fecha %> <%= r.ticketId ? '- Ticket ID: ' + r.ticketId : '(Sin ticket)' %></li>
-        <% }) %>
-      </ul>
-    <% } %>
+    <table border="1">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Cliente</th>
+          <th>Ticket ID</th>
+          <th>Fecha</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (reservaciones.length === 0) { %>
+          <tr><td colspan="5">No hay reservaciones registradas.</td></tr>
+        <% } else { %>
+          <% reservaciones.forEach(r => { %>
+            <tr>
+              <td><%= r.id %></td>
+              <td><%= r.cliente %></td>
+              <td><%= r.ticketId ? r.ticketId : 'Sin ticket' %></td>
+              <td><%= new Date(r.fecha).toLocaleDateString() %></td>
+              <td>
+                <button onclick="editar('<%= r.id %>')">Editar</button>
+                <button onclick="eliminar('<%= r.id %>')">Eliminar</button>
+              </td>
+            </tr>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+
+    <h2>Registrar nueva reservación</h2>
+    <form action="/reservaciones/create" method="POST">
+      <label>Cliente:
+        <input type="text" name="cliente" placeholder="Nombre completo del cliente" required />
+      </label><br/><br/>
+      <label>Ticket:
+        <select name="ticketId" required>
+          <option value="">Seleccione un ticket</option>
+          <% tickets.forEach(t => { %>
+            <option value="<%= t.id %>">
+              Ticket <%= t.id.slice(0, 8) %> (Asiento: <%= t.asiento %>)
+            </option>
+          <% }) %>
+        </select>
+      </label><br/><br/>
+      <label>Fecha:
+        <input type="date" name="fecha" required />
+      </label><br/><br/>
+      <button type="submit">Registrar Reservación</button>
+    </form>
+    <br/>
     <a href="/">Volver al Inicio</a>
+
+    <script>
+      async function eliminar(id) {
+        if (!confirm("¿Desea eliminar esta reservación?")) return;
+        const res = await fetch("/reservaciones/delete/" + id, { method: "DELETE" });
+        const data = await res.json();
+        alert(data.message);
+        location.reload();
+      }
+      async function editar(id) {
+        const cliente = prompt("Nuevo nombre del cliente:");
+        if (!cliente) return;
+        const fecha = prompt("Nueva fecha (YYYY-MM-DD):");
+        if (!fecha) return;
+        const res = await fetch("/reservaciones/update/" + id, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ cliente, fecha })
+        });
+        const data = await res.json();
+        alert(data.message);
+        location.reload();
+      }
+    </script>
   </body>
 </html>

@@ -45,6 +45,9 @@ router.delete("/delete-relation/:id/ticket", verifyToken, authorizeRoles("admin"
 router.post("/create", verifyToken, authorizeRoles("admin", "empleado", "cliente"), async (req, res) => {
   try {
     const response = await reservacionesController.crear(req.body);
+    if (req.accepts("html") && !req.is("json")) {
+      return res.redirect("/vistas/reservaciones");
+    }
     res.status(response.status).json({ data: response.data, message: response.message });
   } catch (error) {
     res.status(500).json({ data: null, message: error.message });

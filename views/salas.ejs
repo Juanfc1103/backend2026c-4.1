@@ -5,7 +5,18 @@
     <link rel="stylesheet" href="/stylesheets/style.css" />
   </head>
   <body>
-    <h1><%= title %></h1>
+    <nav>
+      <a href="/">Inicio</a> |
+      <a href="/vistas/peliculas">Películas</a> |
+      <a href="/vistas/salas">Salas</a> |
+      <a href="/vistas/funciones">Funciones</a> |
+      <a href="/vistas/tickets">Tickets</a> |
+      <a href="/vistas/reservaciones">Reservaciones</a> |
+      <a href="/vistas/usuarios">Usuarios</a> |
+      <a href="/vistas/login">Login</a> |
+      <a href="/vistas/register">Registro</a>
+    </nav>
+    <h1>Gestión de <%= title %></h1>
     <table border="1">
       <thead>
         <tr>
@@ -16,43 +27,53 @@
         </tr>
       </thead>
       <tbody>
-        <% salas.forEach(s => { %>
-          <tr>
-            <td><%= s.id %></td>
-            <td><%= s.nombre %></td>
-            <td><%= s.capacidad %></td>
-            <td>
-              <button onclick="editar('<%= s.id %>')">Editar</button>
-              <button onclick="eliminar('<%= s.id %>')">Eliminar</button>
-            </td>
-          </tr>
-        <% }) %>
+        <% if (salas.length === 0) { %>
+          <tr><td colspan="4">No hay salas registradas.</td></tr>
+        <% } else { %>
+          <% salas.forEach(s => { %>
+            <tr>
+              <td><%= s.id %></td>
+              <td><%= s.nombre %></td>
+              <td><%= s.capacidad %></td>
+              <td>
+                <button onclick="editar('<%= s.id %>')">Editar</button>
+                <button onclick="eliminar('<%= s.id %>')">Eliminar</button>
+              </td>
+            </tr>
+          <% }) %>
+        <% } %>
       </tbody>
     </table>
     <h2>Registrar nueva sala</h2>
     <form action="/salas/create" method="POST">
-      <input type="text" name="nombre" placeholder="Nombre" required />
+      <input type="text" name="nombre" placeholder="Nombre de sala" required />
       <input type="number" name="capacidad" placeholder="Capacidad" required />
       <button type="submit">Registrar</button>
     </form>
-    <a href="/">Volver</a>
+    <br/>
+    <a href="/">Volver al Inicio</a>
     <script>
       async function eliminar(id) {
-        if (!confirm("Eliminar sala?")) return;
-        await fetch("/salas/delete/" + id, { method: "DELETE" });
+        if (!confirm("¿Desea eliminar esta sala?")) return;
+        const res = await fetch("/salas/delete/" + id, { method: "DELETE" });
+        const data = await res.json();
+        alert(data.message);
         location.reload();
       }
       async function editar(id) {
-        const nombre = prompt("Nuevo nombre");
-        const capacidad = prompt("Nueva capacidad");
-        await fetch("/salas/update/" + id, {
+        const nombre = prompt("Nuevo nombre:");
+        if (!nombre) return;
+        const capacidad = prompt("Nueva capacidad:");
+        if (!capacidad) return;
+        const res = await fetch("/salas/update/" + id, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ nombre, capacidad })
         });
+        const data = await res.json();
+        alert(data.message);
         location.reload();
       }
     </script>
   </body>
 </html>
-

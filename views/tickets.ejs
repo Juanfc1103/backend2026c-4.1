@@ -5,16 +5,93 @@
     <link rel="stylesheet" href="/stylesheets/style.css" />
   </head>
   <body>
+    <nav>
+      <a href="/">Inicio</a> |
+      <a href="/vistas/peliculas">Películas</a> |
+      <a href="/vistas/salas">Salas</a> |
+      <a href="/vistas/funciones">Funciones</a> |
+      <a href="/vistas/tickets">Tickets</a> |
+      <a href="/vistas/reservaciones">Reservaciones</a> |
+      <a href="/vistas/usuarios">Usuarios</a> |
+      <a href="/vistas/login">Login</a> |
+      <a href="/vistas/register">Registro</a>
+    </nav>
     <h1>Gestión de <%= title %></h1>
-    <% if (tickets.length === 0) { %>
-      <p>No hay tickets registrados.</p>
-    <% } else { %>
-      <ul>
-        <% tickets.forEach(t => { %>
-          <li>Ticket ID: <%= t.id %> - Asiento: <%= t.asiento %> - Precio: $<%= t.precio %></li>
-        <% }) %>
-      </ul>
-    <% } %>
+    <table border="1">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Función ID</th>
+          <th>Asiento</th>
+          <th>Precio</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (tickets.length === 0) { %>
+          <tr><td colspan="5">No hay tickets registrados.</td></tr>
+        <% } else { %>
+          <% tickets.forEach(t => { %>
+            <tr>
+              <td><%= t.id %></td>
+              <td><%= t.funcionId %></td>
+              <td><%= t.asiento %></td>
+              <td>$<%= t.precio %></td>
+              <td>
+                <button onclick="editar('<%= t.id %>')">Editar</button>
+                <button onclick="eliminar('<%= t.id %>')">Eliminar</button>
+              </td>
+            </tr>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+
+    <h2>Registrar nuevo ticket</h2>
+    <form action="/tickets/create" method="POST">
+      <label>Función:
+        <select name="funcionId" required>
+          <option value="">Seleccione una función</option>
+          <% funciones.forEach(f => { %>
+            <option value="<%= f.id %>">
+              <%= f.pelicula || f.id %> (<%= new Date(f.horario).toLocaleString() %>)
+            </option>
+          <% }) %>
+        </select>
+      </label><br/><br/>
+      <label>Asiento:
+        <input type="text" name="asiento" placeholder="Ej. A-10" required />
+      </label><br/><br/>
+      <label>Precio:
+        <input type="number" step="0.01" name="precio" placeholder="Ej. 5.50" required />
+      </label><br/><br/>
+      <button type="submit">Registrar Ticket</button>
+    </form>
+    <br/>
     <a href="/">Volver al Inicio</a>
+
+    <script>
+      async function eliminar(id) {
+        if (!confirm("¿Desea eliminar este ticket?")) return;
+        const res = await fetch("/tickets/delete/" + id, { method: "DELETE" });
+        const data = await res.json();
+        alert(data.message);
+        location.reload();
+      }
+      async function editar(id) {
+        const asiento = prompt("Nuevo asiento:");
+        if (!asiento) return;
+        const precio = prompt("Nuevo precio:");
+        if (!precio) return;
+        const res = await fetch("/tickets/update/" + id, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ asiento, precio })
+        });
+        const data = await res.json();
+        alert(data.message);
+        location.reload();
+      }
+    </script>
   </body>
 </html>

@@ -26,6 +26,9 @@ router.get("/:id", verifyToken, authorizeRoles("admin"), async (req, res) => {
 router.post("/create", verifyToken, authorizeRoles("admin"), async (req, res) => {
   try {
     const response = await usuariosController.crear(req.body);
+    if (req.accepts("html") && !req.is("json")) {
+      return res.redirect("/vistas/usuarios");
+    }
     res.status(response.status).json({ data: response.data, message: response.message });
   } catch (error) {
     res.status(500).json({ data: null, message: error.message });

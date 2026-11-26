@@ -41,7 +41,14 @@ router.get("/vistas/salas", async (req, res) => {
 router.get("/vistas/funciones", async (req, res) => {
   try {
     const response = await funcionesController.mostrarFunciones();
-    res.render("funciones", { title: "Funciones", funciones: response.data || [] });
+    const peliculasRes = await peliculasController.mostrarPeliculas();
+    const salasRes = await salasController.mostrarSalas();
+    res.render("funciones", {
+      title: "Funciones",
+      funciones: response.data || [],
+      peliculas: peliculasRes.data || [],
+      salas: salasRes.data || []
+    });
   } catch (error) {
     res.status(500).send(error.message);
   }
@@ -50,7 +57,12 @@ router.get("/vistas/funciones", async (req, res) => {
 router.get("/vistas/tickets", async (req, res) => {
   try {
     const response = await ticketsController.mostrarTickets();
-    res.render("tickets", { title: "Tickets", tickets: response.data || [] });
+    const funcionesRes = await funcionesController.mostrarFunciones();
+    res.render("tickets", {
+      title: "Tickets",
+      tickets: response.data || [],
+      funciones: funcionesRes.data || []
+    });
   } catch (error) {
     res.status(500).send(error.message);
   }
@@ -59,7 +71,12 @@ router.get("/vistas/tickets", async (req, res) => {
 router.get("/vistas/reservaciones", async (req, res) => {
   try {
     const response = await reservacionesController.mostrarReservaciones();
-    res.render("reservaciones", { title: "Reservaciones", reservaciones: response.data || [] });
+    const ticketsRes = await ticketsController.mostrarTickets();
+    res.render("reservaciones", {
+      title: "Reservaciones",
+      reservaciones: response.data || [],
+      tickets: ticketsRes.data || []
+    });
   } catch (error) {
     res.status(500).send(error.message);
   }
