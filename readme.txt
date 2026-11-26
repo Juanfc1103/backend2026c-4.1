@@ -1,4 +1,8 @@
-﻿Sistema de Cine - Backend (Actividad 3.1)
+﻿Sistema de Cine - Backend (Actividad 4.1)
+
+Descripción:
+Sistema de gestión de cine desarrollado con Node.js, Express, MySQL y plantillas EJS.
+Incluye autenticación y control de acceso basado en roles con JWT y Cookies de sesión.
 
 Programas usados:
 - Node.js v18+
@@ -24,20 +28,26 @@ JWT_EXPIRES_IN=8h
 5. Iniciar servidor: npm start
    (o npm run dev para desarrollo con nodemon)
 
-Endpoints publicos (sin login):
-- GET /peliculas
-- GET /peliculas/grupo/ultimas5
-- GET /peliculas/:id
-- GET /funciones
-- GET /funciones/:id
-- GET /salas
-- GET /salas/:id
-- POST /auth/register
-- POST /auth/login
+Entidades del sistema (con operaciones CRUD completas y vistas EJS):
+- Películas: /vistas/peliculas
+- Salas: /vistas/salas
+- Funciones: /vistas/funciones
+- Tickets: /vistas/tickets
+- Reservaciones: /vistas/reservaciones
+- Usuarios: /vistas/usuarios
 
-Vistas EJS: /, /vistas/login, /vistas/register, /vistas/peliculas, /vistas/salas, /vistas/funciones, /vistas/tickets, /vistas/reservaciones, /vistas/usuarios
+Autenticación y Roles:
+- Roles disponibles: admin, empleado, cliente.
+- Iniciar sesión: /vistas/login (guarda cookie de sesión y token JWT).
+- Registro: /vistas/register
+- Cierre de sesión: /auth/logout
+- Las operaciones protegidas verifican el token JWT por cabecera Authorization o por cookie de sesión.
 
-Roles: admin, empleado, cliente. Las operaciones protegidas requieren header Authorization: Bearer <token>.
-
-Video demostrativo: https://www.youtube.com/watch?v=REEMPLAZAR
-Etiquetas: #univalledelmomboy #tareaUVM
+Endpoints API REST:
+- Auth: POST /auth/register, POST /auth/login, GET /auth/logout
+- Películas: GET /peliculas, GET /peliculas/grupo/ultimas5, GET /peliculas/:id, POST /peliculas/create, PUT /peliculas/update/:id, DELETE /peliculas/delete/:id
+- Salas: GET /salas, GET /salas/:id, POST /salas/create, PUT /salas/update/:id, DELETE /salas/delete/:id
+- Funciones: GET /funciones, GET /funciones/:id, POST /funciones/create, PUT /funciones/update/:id, DELETE /funciones/delete/:id
+- Tickets: GET /tickets, GET /tickets/:id, POST /tickets/create, PUT /tickets/update/:id, DELETE /tickets/delete/:id
+- Reservaciones: GET /reservaciones, GET /reservaciones/:id, GET /reservaciones/busqueda/fecha, POST /reservaciones/create, PUT /reservaciones/update/:id, DELETE /reservaciones/delete/:id, DELETE /reservaciones/delete-relation/:id/ticket
+- Usuarios: GET /usuarios, GET /usuarios/:id, POST /usuarios/create, PUT /usuarios/update/:id, DELETE /usuarios/delete/:id
