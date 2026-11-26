@@ -6,9 +6,14 @@
   </head>
   <body>
     <nav>
-      <a href="/">Inicio</a>
-      <a href="/vistas/peliculas">Películas</a>
-      <a href="/vistas/login">Login</a>
+      <a href="/">Inicio</a> |
+      <a href="/vistas/peliculas">Películas</a> |
+      <a href="/vistas/salas">Salas</a> |
+      <a href="/vistas/funciones">Funciones</a> |
+      <a href="/vistas/tickets">Tickets</a> |
+      <a href="/vistas/reservaciones">Reservaciones</a> |
+      <a href="/vistas/usuarios">Usuarios</a> |
+      <a href="/vistas/login">Login</a> |
       <a href="/vistas/register">Registro</a>
     </nav>
     <h1>Iniciar Sesión</h1>
@@ -22,12 +27,21 @@
       document.getElementById('loginForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const data = Object.fromEntries(new FormData(e.target));
-        const res = await fetch('/auth/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) });
+        const res = await fetch('/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
         const json = await res.json();
-        document.getElementById('msg').textContent = json.message;
+        const msgEl = document.getElementById('msg');
+        msgEl.textContent = json.message;
         if (json.data && json.data.token) {
           localStorage.setItem('token', json.data.token);
-          document.getElementById('msg').textContent += ' Token guardado.';
+          document.cookie = 'token=' + json.data.token + '; path=/; max-age=' + (8 * 3600);
+          msgEl.textContent += ' Redirigiendo...';
+          setTimeout(() => {
+            window.location.href = '/';
+          }, 800);
         }
       });
     </script>

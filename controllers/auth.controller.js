@@ -32,6 +32,34 @@ class AuthController {
       message: "Usuario registrado exitosamente",
     };
   }
+
+  async login(email, password) {
+    if (!email || !password) {
+      return { status: 400, data: null, message: "Email y contraseña requeridos" };
+    }
+    const [rows] = await pool.query("SELECT * FROM usuarios WHERE email = ?", [email]);
+    if (rows.length === 0) {
+      return { status: 401, data: null, message: "Credenciales inválidas" };
+    }
+    const user = rows[0];
+    const match = await bcrypt.compare(password, user.password);
+    if (!match) {
+      return { status: 401, data: null, message: "Credenciales inválidas" };
+    }
+    const token = jwt.sign(
+      { id: user.id, nombre: user.nombre, email: user.email, rol: user.rol },
+      process.env.JWT_SECRET || "secreto_default",
+      { expiresIn: process.env.JWT_EXPIRES_IN || "8h" }
+    );
+    return {
+      status: 200,
+      data: {
+        token,
+        user: { id: user.id, nombre: user.nombre, email: user.email, rol: user.rol },
+      },
+      message: "Inicio de sesión exitoso",
+    };
+  }
 }
 
 const authController = new AuthController();
